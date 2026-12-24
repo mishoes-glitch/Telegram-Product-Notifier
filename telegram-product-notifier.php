@@ -18,6 +18,8 @@ require_once plugin_dir_path(__FILE__) . 'includes/class-tpn-logger.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-tpn-telegram-api.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-tpn-settings.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-tpn-bulk-actions.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-tpn-updater.php';
+new TPN_GitHub_Updater(__FILE__);
 
 // Добавляем кастомный cron-интервал "каждую минуту"
 add_filter('cron_schedules', 'tpn_add_cron_interval');
