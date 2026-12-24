@@ -14,7 +14,10 @@ class TPN_GitHub_Updater {
         add_filter('pre_set_site_transient_update_plugins', [$this, 'check']);
         add_filter('plugins_api', [$this, 'info'], 20, 3);
         add_filter('upgrader_source_selection', [$this, 'fix_dir'], 10, 4);
-        add_action('upgrader_process_complete', function () { delete_transient($this->key); });
+        add_action('upgrader_process_complete', function () {
+            delete_transient($this->key);
+            delete_site_transient('update_plugins');
+        });
     }
 
     private function release() {
