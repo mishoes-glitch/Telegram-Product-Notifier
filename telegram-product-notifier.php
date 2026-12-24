@@ -2,7 +2,7 @@
 /*
 Plugin Name: Telegram Product Notifier
 Description: Отправляет сообщения и изображения в Telegram-канал при публикации товаров.
-Version: 1.0.5
+Version: 1.0.4
 Author: Tony Srark
 Plugin URI: https://github.com/mishoes-glitch/Telegram-Product-Notifier
 Update URI: https://github.com/mishoes-glitch/Telegram-Product-Notifier
