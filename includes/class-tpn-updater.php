@@ -18,6 +18,7 @@ class TPN_GitHub_Updater {
     }
 
     private function release() {
+        if (isset($_GET['force-check'])) delete_transient($this->key);
         if (false !== ($c = get_transient($this->key))) return $c === 'err' ? false : $c;
         $r = wp_remote_get("https://api.github.com/repos/{$this->repo}/releases/latest", [
             'timeout' => 15,
