@@ -1,9 +1,12 @@
 <?php
 /*
 Plugin Name: Telegram Product Notifier
-Description: Отправляет сообщения и несколько изображений в Telegram-канал при публикации товаров. Поддержка HTML-тегов, логирования и отдельной кнопки "Опубликовать в Telegram".
-Version: 1.0
-Author: Ваше Имя
+Description: Отправляет сообщения и изображения в Telegram-канал при публикации товаров.
+Version: 1.0.0
+Author: mishoes-glitch
+Plugin URI: https://github.com/mishoes-glitch/Telegram-Product-Notifier
+Update URI: https://github.com/mishoes-glitch/Telegram-Product-Notifier
+Text Domain: telegram-product-notifier
 */
 
 if (!defined('ABSPATH')) {
