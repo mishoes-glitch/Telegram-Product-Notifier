@@ -1,0 +1,17 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p build/telegram-product-notifier
+          rsync -a --exclude-from='.distignore' ./ build/telegram-product-notifier/
+          cd build && zip -rq ../telegram-product-notifier.zip telegram-product-notifier
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: telegram-product-notifier.zip
