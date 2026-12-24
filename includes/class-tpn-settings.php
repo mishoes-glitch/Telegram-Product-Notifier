@@ -13,6 +13,9 @@ class TPN_Settings {
 
         add_action('admin_menu', array($this, 'add_admin_menu'));
         add_action('admin_init', array($this, 'register_settings'));
+
+        // Добавляем страницу для отправки кастомных сообщений
+        add_action('admin_menu', array($this, 'add_custom_message_page'));
     }
 
     public function add_admin_menu() {
@@ -133,5 +136,88 @@ class TPN_Settings {
 		register_setting('tpn_options_group', 'tpn_message_template_instock', 'wp_kses_post');
 		register_setting('tpn_options_group', 'tpn_message_template_onbackorder', 'wp_kses_post');
 		register_setting('tpn_options_group', 'tpn_message_template_outofstock', 'wp_kses_post');
+    }
+
+    // Добавляем страницу для отправки кастомных сообщений
+    public function add_custom_message_page() {
+    add_submenu_page(
+        'tpn-queue', // Привязка к новому главному меню
+        'Кастомное сообщение',
+        'Кастомное сообщение',
+        'manage_options',
+        'tpn-custom-message',
+        array($this, 'render_custom_message_page')
+    );
+}
+
+    // Отображение страницы для отправки кастомных сообщений
+    public function render_custom_message_page() {
+        if (isset($_POST['tpn_custom_message'])) {
+            $message = sanitize_textarea_field($_POST['tpn_custom_message']);
+            if (!empty($message)) {
+                $this->send_custom_message($message);
+                echo '<div class="notice notice-success"><p>Сообщение успешно отправлено!</p></div>';
+            } else {
+                echo '<div class="notice notice-error"><p>Сообщение не может быть пустым.</p></div>';
+            }
+        }
+
+        echo '<div class="wrap">';
+        echo '<h1>Отправить кастомное сообщение</h1>';
+        echo '<form method="post" action="">';
+        echo '<textarea name="tpn_custom_message" rows="5" class="large-text" placeholder="Введите ваше сообщение..."></textarea>';
+        echo '<p class="description">Поддерживается Markdown: <code>**жирный**</code>, <code>*курсив*</code>, <code>[ссылка](URL)</code>.</p>';
+        echo '<p><input type="submit" class="button button-primary" value="Отправить"></p>';
+        echo '</form>';
+        echo '</div>';
+    }
+
+    // Отправка кастомного сообщения
+    private function send_custom_message($message) {
+        $bot_token = get_option('tpn_bot_token');
+        $channel_id = get_option('tpn_channel_id');
+        $test_mode = get_option('tpn_test_mode', 0);
+
+        if (empty($bot_token)) {
+            $this->logger->log("Ошибка: Токен бота не указан.");
+            return;
+        }
+
+        // Если включен тестовый режим, отправляем сообщение администратору
+        if ($test_mode) {
+            $admin_id = get_option('tpn_admin_id');
+            if (empty($admin_id)) {
+                $this->logger->log("Ошибка: ID администратора не указан в тестовом режиме.");
+                return;
+            }
+            $channel_id = $admin_id;
+        } elseif (empty($channel_id)) {
+            $this->logger->log("Ошибка: ID канала не указан.");
+            return;
+        }
+
+        // Отправляем текстовое сообщение
+        $url = "https://api.telegram.org/bot{$bot_token}/sendMessage";
+        $args = array(
+            'body' => array(
+                'chat_id' => $channel_id,
+                'text' => $message,
+                'parse_mode' => 'Markdown', // Используем Markdown для форматирования
+                'disable_web_page_preview' => true // Отключаем превью URL
+            )
+        );
+
+        $response = wp_remote_post($url, $args);
+
+        if (is_wp_error($response)) {
+            $this->logger->log("Ошибка при отправке кастомного сообщения: " . $response->get_error_message());
+        } else {
+            $response_body = json_decode(wp_remote_retrieve_body($response), true);
+            if (isset($response_body['ok']) && $response_body['ok'] === true) {
+                $this->logger->log("Кастомное сообщение успешно отправлено в Telegram.");
+            } else {
+                $this->logger->log("Ошибка: Не удалось отправить кастомное сообщение. Ответ сервера: " . print_r($response_body, true));
+            }
+        }
     }
 }
